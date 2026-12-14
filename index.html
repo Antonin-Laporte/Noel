@@ -313,7 +313,7 @@
 
     <div class="caps maison">La carte</div>
     <h2>Menu de Noël</h2>
-    <p class="deg" id="deg">Dégustation en quatre temps,<br>dévoilée au fil des jours</p>
+    <p class="deg" id="deg">Dégustation en trois temps,<br>dévoilée au fil des jours</p>
     <ul class="courses" id="courses"></ul>
     <div class="next" id="next"></div>
     <p class="footnote" id="footnote">Un plat se dévoile à chaque étape.</p>
@@ -350,10 +350,9 @@ const RENDEZVOUS = "2026-12-15T20:00:00+01:00";   // mardi 15 décembre, 20 h (h
    - plat    : laisse "" tant que ce n'est pas décidé → « Le chef y travaille… »
    - detail  : 2e ligne facultative (accompagnement)                            */
 const MENU = [
-  { temps: "Apéritif", plat: "", detail: "", devoile: "2026-12-14T12:00:00+01:00" },
-  { temps: "Entrée",   plat: "", detail: "", devoile: "2026-12-13T12:00:00+01:00" },
+  { temps: "Apéritif", plat: "Gougères au comté", detail: "et jamón ibérico pata negra", devoile: "2026-12-14T12:00:00+01:00" },
   { temps: "Plat",     plat: "Belle viande du Poulailler d'Augustin", detail: "et son gratin dauphinois à la truffe", devoile: "2026-12-11T00:00:00+01:00" },
-  { temps: "Dessert",  plat: "", detail: "", devoile: "2026-12-15T20:00:00+01:00" }
+  { temps: "Dessert",  plat: "Mousse au chocolat", detail: "et son sapin en chocolat enneigé", devoile: "2026-12-15T09:00:00+01:00" }
 ];
 const MESSAGE_SMS = "J'accepte avec plaisir l'invitation du chef ✨ À mardi 20 h !";
 
@@ -389,7 +388,7 @@ function renderMenu(){
   const now = Date.now();
   const ul = document.getElementById("courses");
   ul.innerHTML = MENU.map((c, i) => {
-    const key = "cloche-" + i;
+    const key = "cloche-" + c.temps;
     let body;
     if (now < t(c.devoile)) {
       body = `<div class="plate small locked" data-i="${i}">${DOME}</div><div class="when">Dévoilé ${esc(quand(c.devoile))}</div>`;
@@ -413,7 +412,7 @@ function lift(i){
   btn && btn.remove();
   plate.classList.add("lifted");
   sparkle(plate);
-  store.set("cloche-" + i, "1");
+  store.set("cloche-" + c.temps, "1");
   setTimeout(() => {
     const slot = li.querySelector(".slot");
     slot.insertAdjacentHTML("beforeend", dishHTML(c));
@@ -466,6 +465,8 @@ function sparkle(anchor){
     setTimeout(() => s.remove(), 1000);
   }
 }
+/* ancienne version (4 plats) : le plat était mémorisé sous « cloche-2 » */
+if (store.get("cloche-2") && !store.get("cloche-Plat")) store.set("cloche-Plat", "1");
 renderMenu();
 tickNext();
 
